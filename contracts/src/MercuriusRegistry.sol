@@ -151,6 +151,17 @@ contract MercuriusRegistry is Ownable {
         emit CallRecorded(serviceId, requester, amountPaidUsd, success);
     }
 
+    /// @notice Update the on-chain rating aggregate. Only the authorized agent can call.
+    /// @dev Called after off-chain computation of average from all ratings.
+    /// @param serviceId The service to update.
+    /// @param newRatingBps New aggregate rating in basis points.
+    function setRating(bytes32 serviceId, uint16 newRatingBps) external {
+        if (msg.sender != agent) revert NotAgent();
+        if (services[serviceId].provider == address(0)) revert ServiceUnknown();
+        if (newRatingBps > 10000) revert InvalidRating();
+        services[serviceId].ratingBps = newRatingBps;
+    }
+
     // ──────────────────────────── Views ────────────────────────────
     /// @notice Get full service details.
     /// @param serviceId The service ID.

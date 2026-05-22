@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { recordCallForRating } from './services.js';
 
 const app = new Hono();
 
@@ -28,6 +29,9 @@ app.post('/api/ledger', async (c) => {
   };
 
   ledger.push(entry);
+
+  // Record call for rating eligibility
+  recordCallForRating(service_id, requester);
 
   return c.json({
     call_id: entry.call_id,

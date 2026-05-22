@@ -7,6 +7,21 @@ const app = new Hono();
 // In-memory store (replace with Redis in production)
 const serviceStore = new Map<string, any>();
 
+// Call ledger reference (imported from ledger module in production)
+const callLedger = new Map<string, Array<{ requester: string; timestamp: number }>>();
+
+export function recordCallForRating(serviceId: string, requester: string) {
+  if (!callLedger.has(serviceId)) {
+    callLedger.set(serviceId, []);
+  }
+  callLedger.get(serviceId)!.push({ requester, timestamp: Date.now() });
+}
+
+export function hasCalledService(serviceId: string, caller: string): boolean {
+  const calls = callLedger.get(serviceId) || [];
+  return calls.some((c) => c.requester.toLowerCase() === caller.toLowerCase());
+}
+
 app.post('/api/services/register', async (c) => {
   const body = await c.req.json();
   const { provider_name, category, endpoint_url, pricing_model, price_usd, x402_supported } = body;
@@ -33,6 +48,9 @@ app.post('/api/services/register', async (c) => {
     provider_name_hash: providerNameHash,
     endpoint_hash: endpointHash,
     registered_at: Math.floor(Date.now() / 1000),
+    rating_bps: 0,
+    total_calls: 0,
+    ratings: [],
   };
 
   serviceStore.set(serviceId, service);
@@ -98,24 +116,67 @@ app.get('/api/services/:id', async (c) => {
     return c.json({ error: 'Service not found' }, 404);
   }
 
-  return c.json({ service });
+  return c.json({
+    service,
+    ratings: service.ratings || [],
+    rating_summary: {
+      average_bps: service.rating_bps,
+      total_ratings: service.ratings?.length || 0,
+    },
+  });
 });
 
 app.post('/api/services/:id/rate', async (c) => {
   const id = c.req.param('id');
   const body = await c.req.json();
-  const { rating_bps, comment } = body;
+  const { rating_bps, comment, caller_address } = body;
 
   const service = serviceStore.get(id);
   if (!service) {
     return c.json({ error: 'Service not found' }, 404);
   }
 
+  // Call-then-rate verification
+  if (!caller_address) {
+    return c.json({ error: 'caller_address required for rating verification' }, 400);
+  }
+
+  if (!hasCalledService(id, caller_address)) {
+    return c.json({
+      error: 'Must have called this service before rating',
+      hint: 'POST /api/ledger first with your call record',
+    }, 400);
+  }
+
   if (rating_bps < 0 || rating_bps > 10000) {
     return c.json({ error: 'Rating must be 0-10000 bps' }, 400);
   }
 
+  // Check for duplicate rating
+  const alreadyRated = service.ratings?.some((r: any) => r.rater.toLowerCase() === caller_address.toLowerCase());
+  if (alreadyRated) {
+    return c.json({ error: 'Already rated this service' }, 409);
+  }
+
   const commentHash = keccak256(toHex(comment || ''));
+
+  // Store rating
+  const rating = {
+    rater: caller_address,
+    rating_bps,
+    comment_hash: commentHash,
+    timestamp: Math.floor(Date.now() / 1000),
+  };
+
+  if (!service.ratings) service.ratings = [];
+  service.ratings.push(rating);
+
+  // Recompute average rating
+  const totalRatings = service.ratings.length;
+  const sumRatings = service.ratings.reduce((sum: number, r: any) => sum + r.rating_bps, 0);
+  service.rating_bps = Math.round(sumRatings / totalRatings);
+
+  serviceStore.set(id, service);
 
   return c.json({
     service_id: id,
@@ -125,6 +186,8 @@ app.post('/api/services/:id/rate', async (c) => {
       args: [id, rating_bps, commentHash],
     },
     comment_hash: commentHash,
+    new_average_bps: service.rating_bps,
+    total_ratings: totalRatings,
   });
 });
 
