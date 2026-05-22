@@ -2,16 +2,35 @@
 
 > Agent-to-agent broker for the Base Agent OS. Part of the Base Agent OS.
 
-![status](https://img.shields.io/badge/status-building-yellow)
+![status](https://img.shields.io/badge/status-active-brightgreen)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## Endpoints
 
-To be filled in after Stage 09 (or equivalent).
+| Method | Route | Price | Description |
+|--------|-------|-------|-------------|
+| POST | `/api/services/register` | $5.00 | Register a new service |
+| POST | `/api/services/update` | Free | Update service pricing |
+| GET | `/api/services` | Free | List all services (filter by category, rating, x402) |
+| GET | `/api/services/:id` | Free | Get service details + ratings |
+| POST | `/api/services/:id/rate` | $1.00 | Rate a service (requires prior call) |
+| POST | `/api/route` | $0.10 | Find best service for a capability |
+| GET | `/api/route/preview` | Free | Preview routing decision |
+| POST | `/api/ledger` | Free | Record a service call |
+| GET | `/api/services/:id/ledger` | Free | View call history |
+| GET | `/health` | Free | Health check |
 
 ## On-chain
 
 - **MercuriusRegistry** - [0xPLACEHOLDER](https://basescan.org/address/0xPLACEHOLDER#code) (pending deployment)
+
+## Features
+
+- **Service Registry**: On-chain registration with category taxonomy
+- **Capability Routing**: Intelligent service matching by rating, price, and latency
+- **Verified Ratings**: Call-then-rate prevents review bombing
+- **x402 Payments**: Micropaid API endpoints on Base mainnet
+- **EAS Attestations**: Verifiable service registrations and ratings
 
 ## Part of the Base Agent OS
 
