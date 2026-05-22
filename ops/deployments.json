@@ -8,6 +8,18 @@
       "deployer": "0xPLACEHOLDER",
       "agent": "0xPLACEHOLDER",
       "basescan": "https://basescan.org/address/0xPLACEHOLDER#code"
+    },
+    "eas-schemas": {
+      "primary": {
+        "uid": "0xPLACEHOLDER",
+        "schema": "address provider,string provider_name,string category,string endpoint_url,uint8 pricing_model,uint256 price_usd,bool x402_supported",
+        "easscan": "https://base.easscan.org/schema/view/0xPLACEHOLDER"
+      },
+      "rating": {
+        "uid": "0xPLACEHOLDER",
+        "schema": "bytes32 service_id,address rater,uint16 rating_bps,string review",
+        "easscan": "https://base.easscan.org/schema/view/0xPLACEHOLDER"
+      }
     }
   }
 }
