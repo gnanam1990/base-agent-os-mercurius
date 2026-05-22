@@ -1,0 +1,93 @@
+export const mercuriusRegistryAbi = [
+  {
+    type: 'function',
+    name: 'setAgent',
+    inputs: [{ name: 'agent', type: 'address' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'registerService',
+    inputs: [
+      { name: 'provider', type: 'address' },
+      { name: 'providerName', type: 'string' },
+      { name: 'category', type: 'string' },
+      { name: 'endpointUrl', type: 'string' },
+      { name: 'pricingModel', type: 'uint8' },
+      { name: 'priceUsd', type: 'uint256' },
+      { name: 'x402Supported', type: 'bool' },
+    ],
+    outputs: [{ name: 'serviceId', type: 'bytes32' }],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'recordCall',
+    inputs: [
+      { name: 'serviceId', type: 'bytes32' },
+      { name: 'requester', type: 'address' },
+      { name: 'amountPaidUsd', type: 'uint256' },
+      { name: 'success', type: 'bool' },
+      { name: 'latencyMs', type: 'uint256' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'getService',
+    inputs: [{ name: 'serviceId', type: 'bytes32' }],
+    outputs: [
+      {
+        type: 'tuple',
+        components: [
+          { name: 'provider', type: 'address' },
+          { name: 'providerName', type: 'string' },
+          { name: 'category', type: 'string' },
+          { name: 'endpointUrl', type: 'string' },
+          { name: 'pricingModel', type: 'uint8' },
+          { name: 'priceUsd', type: 'uint256' },
+          { name: 'x402Supported', type: 'bool' },
+          { name: 'registeredAt', type: 'uint256' },
+          { name: 'ratingBps', type: 'uint16' },
+          { name: 'totalCalls', type: 'uint256' },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'owner',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'agent',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'event',
+    name: 'ServiceRegistered',
+    inputs: [
+      { name: 'serviceId', type: 'bytes32', indexed: true },
+      { name: 'provider', type: 'address', indexed: true },
+      { name: 'category', type: 'string', indexed: false },
+    ],
+  },
+  {
+    type: 'event',
+    name: 'CallRecorded',
+    inputs: [
+      { name: 'serviceId', type: 'bytes32', indexed: true },
+      { name: 'requester', type: 'address', indexed: true },
+      { name: 'amountPaidUsd', type: 'uint256', indexed: false },
+      { name: 'success', type: 'bool', indexed: false },
+    ],
+  },
+] as const;
