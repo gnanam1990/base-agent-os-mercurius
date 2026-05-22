@@ -1,0 +1,74 @@
+# Mercurius Capability Map
+# Maps fine-grained capabilities to service endpoints and required parameters.
+
+capabilities:
+  # Cassandra - Signal Feed
+  fetch-polymarket-signal:
+    category: signal-feed
+    service_pattern: cassandra
+    endpoint_template: https://api.cassandra.base-agent-os.com/api/signals/latest
+    required_params: []
+    optional_params: [market_id, min_volume]
+
+  # Hephaestus - Contract Deploy
+  deploy-erc20:
+    category: contract-deploy
+    service_pattern: hephaestus
+    endpoint_template: https://api.hephaestus.base-agent-os.com/api/deploy/standard
+    required_params: [name, symbol, supply]
+    optional_params: [decimals, mintable]
+
+  deploy-erc721:
+    category: contract-deploy
+    service_pattern: hephaestus
+    endpoint_template: https://api.hephaestus.base-agent-os.com/api/deploy/nft
+    required_params: [name, symbol, base_uri]
+    optional_params: [max_supply]
+
+  # Kratos - Audit
+  audit-contract:
+    category: audit
+    service_pattern: kratos
+    endpoint_template: https://api.kratos.base-agent-os.com/api/scan/standard
+    required_params: [contract_address, chain_id]
+    optional_params: [depth, include_tests]
+
+  # Veritas - Fact Check
+  verify-claim:
+    category: fact-check
+    service_pattern: veritas
+    endpoint_template: https://api.veritas.base-agent-os.com/api/verify/deep
+    required_params: [claim_text]
+    optional_params: [sources, language]
+
+  # Janus - Identity
+  resolve-identity:
+    category: identity-lookup
+    service_pattern: janus
+    endpoint_template: https://api.janus.base-agent-os.com/api/identity/{seed}/full
+    required_params: [seed]
+    optional_params: [chain_id]
+
+  # Oracle - Prediction Market
+  get-prediction:
+    category: prediction-market
+    service_pattern: oracle
+    endpoint_template: https://api.oracle.base-agent-os.com/api/predictions/latest
+    required_params: [market_id]
+    optional_params: [min_liquidity]
+
+  # Surya - Yield Optimizer
+  get-yield-strategy:
+    category: yield-optimizer
+    service_pattern: surya
+    endpoint_template: https://api.surya.base-agent-os.com/api/strategies/best
+    required_params: [token, amount]
+    optional_params: [risk_level, chain_id]
+
+  # Argus - Portfolio Guardian
+  check-portfolio-risk:
+    category: portfolio-guardian
+    service_pattern: argus
+    endpoint_template: https://api.argus.base-agent-os.com/api/risk/check
+    required_params: [wallet_address]
+    optional_params: [chain_id, include_historical]

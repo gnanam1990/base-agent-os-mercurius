@@ -15,7 +15,8 @@
     "x402-hono": "^1.2.0",
     "@coinbase/x402": "^2.1.0",
     "viem": "^2.21.0",
-    "ioredis": "^5.4.0"
+    "ioredis": "^5.4.0",
+    "yaml": "^2.4.0"
   },
   "devDependencies": {
     "typescript": "^5.4.0",
