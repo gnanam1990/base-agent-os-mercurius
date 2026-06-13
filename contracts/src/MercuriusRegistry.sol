@@ -12,6 +12,7 @@ contract MercuriusRegistry is Ownable {
     error ServiceUnknown();
     error InvalidRating();
     error AlreadyRated();
+    error NotCalled();
 
     // ──────────────────────────── Events ───────────────────────────
     event ServiceRegistered(bytes32 indexed serviceId, address indexed provider, string category);
@@ -45,6 +46,7 @@ contract MercuriusRegistry is Ownable {
     mapping(bytes32 => mapping(address => Rating)) public ratings;
     mapping(bytes32 => mapping(address => bool)) public hasRated;
     mapping(bytes32 => mapping(address => bool)) public hasCalled;
+    mapping(bytes32 => uint64) public ratingCount;
 
     address public agent;
 
@@ -111,6 +113,7 @@ contract MercuriusRegistry is Ownable {
     function rateService(bytes32 serviceId, uint16 _ratingBps, bytes32 commentHash) external {
         if (services[serviceId].provider == address(0)) revert ServiceUnknown();
         if (_ratingBps > 10000) revert InvalidRating();
+        if (!hasCalled[serviceId][msg.sender]) revert NotCalled();
         if (hasRated[serviceId][msg.sender]) revert AlreadyRated();
 
         hasRated[serviceId][msg.sender] = true;
@@ -121,12 +124,12 @@ contract MercuriusRegistry is Ownable {
             commentHash: commentHash
         });
 
-        // Update average rating using incremental average
+        // Update average rating using incremental average.
+        // newAvg = (oldAvg * priorRaters + newRating) / (priorRaters + 1)
         Service storage svc = services[serviceId];
-        uint256 totalRaters = 0;
-        // Count raters (we need to track this separately for efficiency)
-        // For now, recalculate average from incremental formula
-        svc.ratingBps = uint16((uint256(svc.ratingBps) * (totalRaters) + _ratingBps) / (totalRaters + 1));
+        uint256 priorRaters = ratingCount[serviceId];
+        svc.ratingBps = uint16((uint256(svc.ratingBps) * priorRaters + _ratingBps) / (priorRaters + 1));
+        ratingCount[serviceId] = uint64(priorRaters + 1);
 
         emit ServiceRated(serviceId, msg.sender, _ratingBps);
     }

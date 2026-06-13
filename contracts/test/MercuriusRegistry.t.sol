@@ -227,6 +227,41 @@ contract MercuriusRegistryTest is Test {
         vm.stopPrank();
     }
 
+    function test_rateService_withoutCall_reverts() public {
+        vm.prank(provider1);
+        bytes32 sid = registry.registerService(nameHash1, endpointHash1, 0, 1e6, true);
+
+        // rater1 has not called the service -> must not be allowed to rate
+        vm.prank(rater1);
+        vm.expectRevert(MercuriusRegistry.NotCalled.selector);
+        registry.rateService(sid, 8000, keccak256("review bomb"));
+    }
+
+    function test_rateService_averageAcrossRaters() public {
+        vm.prank(provider1);
+        bytes32 sid = registry.registerService(nameHash1, endpointHash1, 0, 1e6, true);
+
+        vm.startPrank(agentAddr);
+        registry.recordCall(sid, rater1, 1e6, true);
+        registry.recordCall(sid, rater2, 1e6, true);
+        vm.stopPrank();
+
+        vm.prank(rater1);
+        registry.rateService(sid, 8000, keccak256("good"));
+
+        MercuriusRegistry.Service memory svc1 = registry.getService(sid);
+        assertEq(svc1.ratingBps, 8000);
+        assertEq(registry.ratingCount(sid), 1);
+
+        vm.prank(rater2);
+        registry.rateService(sid, 4000, keccak256("meh"));
+
+        MercuriusRegistry.Service memory svc2 = registry.getService(sid);
+        // average of 8000 and 4000 = 6000 (not just the latest rating)
+        assertEq(svc2.ratingBps, 6000);
+        assertEq(registry.ratingCount(sid), 2);
+    }
+
     function test_rateService_emitsEvent() public {
         vm.prank(provider1);
         bytes32 sid = registry.registerService(nameHash1, endpointHash1, 0, 1e6, true);

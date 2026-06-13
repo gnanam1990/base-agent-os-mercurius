@@ -92,6 +92,13 @@ export const mercuriusRegistryAbi = [
   },
   {
     type: 'function',
+    name: 'ratingCount',
+    inputs: [{ name: '', type: 'bytes32', internalType: 'bytes32' }],
+    outputs: [{ name: '', type: 'uint64', internalType: 'uint64' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     name: 'ratings',
     inputs: [
       { name: '', type: 'bytes32', internalType: 'bytes32' },
@@ -250,6 +257,11 @@ export const mercuriusRegistryAbi = [
   {
     type: 'error',
     name: 'NotAgent',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'NotCalled',
     inputs: [],
   },
   {
